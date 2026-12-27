@@ -549,6 +549,10 @@
       "description": "A compact list of one data source: `primary` and `secondary` text, and a `badge` field as a coloured label."
     },
     {
+      "kind": "cards",
+      "description": "A grid of cards, one per record of a data source. `primary` is the heading of a card, `fields` (the two to four most useful) are listed under it with their labels, and a `badge` field shows as a coloured label."
+    },
+    {
       "kind": "chart",
       "description": "A bar chart that counts the rows of one data source by a groupable field (`group_by`), such as investigations by status."
     },

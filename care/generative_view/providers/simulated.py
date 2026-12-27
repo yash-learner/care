@@ -103,6 +103,7 @@ TOPIC_BY_WIDGET = {
     },
 }
 CONTAINER_KINDS = {"tabs", "accordion", "section"}
+MAX_CARD_FIELDS = 4
 
 FORM_WORDS = {
     "chart": re.compile(
@@ -110,6 +111,7 @@ FORM_WORDS = {
         r"criticality))\b"
     ),
     "table": re.compile(r"\b(?:tables?|tabular|grid)\b"),
+    "cards": re.compile(r"\bcards?\b"),
     "list": re.compile(
         r"\b(?:as (?:a )?lists?|in (?:a )?list|list view|compact list)\b"
     ),
@@ -347,7 +349,29 @@ def _list_data(source: str, fields: list[dict], _clause: str) -> dict[str, Any]:
     return data
 
 
-_FORM_BUILDERS = {"chart": _chart_data, "table": _table_data, "list": _list_data}
+def _cards_data(source: str, fields: list[dict], _clause: str) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "kind": "cards",
+        "source": source,
+        "primary": fields[0]["id"],
+    }
+    badge = next((item["id"] for item in fields if item.get("kind") == "badge"), None)
+    listed = [item["id"] for item in fields[1:] if item["id"] != badge][
+        :MAX_CARD_FIELDS
+    ]
+    if listed:
+        data["fields"] = listed
+    if badge:
+        data["badge"] = badge
+    return data
+
+
+_FORM_BUILDERS = {
+    "chart": _chart_data,
+    "table": _table_data,
+    "list": _list_data,
+    "cards": _cards_data,
+}
 
 
 def _summary_rows(menu: Menu) -> list[dict[str, Any]]:
