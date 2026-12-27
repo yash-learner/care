@@ -1,0 +1,581 @@
+{
+  "widgets": [
+    {
+      "type": "vitals",
+      "label": "Vitals",
+      "description": "Vital signs recorded during this encounter."
+    },
+    {
+      "type": "diagnosis",
+      "label": "Diagnoses",
+      "description": "Current diagnoses and chronic conditions."
+    },
+    {
+      "type": "symptoms",
+      "label": "Symptoms",
+      "description": "Symptoms recorded for the encounter."
+    },
+    {
+      "type": "procedures",
+      "label": "Procedures",
+      "description": "Procedures recorded for the encounter."
+    },
+    {
+      "type": "allergies",
+      "label": "Allergies",
+      "description": "Allergies, criticality, and verification status."
+    },
+    {
+      "type": "questionnaire_responses",
+      "label": "Questionnaire Responses",
+      "description": "Form responses, with optional form and result filters.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "only_unstructured": {
+            "type": "boolean"
+          },
+          "authored_by": {
+            "type": "string",
+            "enum": [
+              "anyone",
+              "me"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "service_requests",
+      "label": "Service Requests",
+      "description": "Service requests, filtered by status when needed.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "on_hold",
+              "entered_in_error",
+              "ended",
+              "completed",
+              "revoked"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "outstanding_orders",
+      "label": "Recent orders",
+      "description": "This encounter's recent service requests, with their recorded status and links to order details.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "laboratory",
+              "imaging",
+              "surgical_procedure",
+              "counselling",
+              "education"
+            ]
+          },
+          "include_completed": {
+            "type": "boolean"
+          },
+          "include_on_hold": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "current_medications",
+      "label": "Current medication",
+      "description": "The patient's active prescriptions and outside medications with dosage, duration, and prescriber.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "string",
+            "enum": [
+              "both",
+              "prescriptions",
+              "statements"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "recent_encounters",
+      "label": "Recent encounters",
+      "description": "The patient's latest encounters with care team, location, and status, optionally limited to encounters the viewer is caring for.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "care_team": {
+            "type": "string",
+            "enum": [
+              "all",
+              "mine"
+            ]
+          },
+          "encounter_class": {
+            "type": "string",
+            "enum": [
+              "imp",
+              "amb",
+              "obsenc",
+              "emer",
+              "vr",
+              "hh"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "in_progress",
+              "on_hold",
+              "discharged",
+              "completed",
+              "cancelled",
+              "discontinued",
+              "entered_in_error",
+              "unknown"
+            ]
+          },
+          "exclude_current": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "reports",
+      "label": "Reports",
+      "description": "Available reports and report templates."
+    },
+    {
+      "type": "encounter_tags",
+      "label": "Encounter Tags",
+      "description": "Tags attached to the selected encounter."
+    },
+    {
+      "type": "locations",
+      "label": "Locations",
+      "description": "Current location and location history."
+    },
+    {
+      "type": "departments",
+      "label": "Departments",
+      "description": "Departments and teams linked to the encounter."
+    },
+    {
+      "type": "hospitalization",
+      "label": "Hospitalization",
+      "description": "Admission information and encounter dates."
+    },
+    {
+      "type": "discharge",
+      "label": "Discharge",
+      "description": "Discharge details for the selected encounter."
+    },
+    {
+      "type": "encounter_summary",
+      "label": "Encounter summary",
+      "description": "The standard details, actions, and discharge-report tabs.",
+      "config": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tabs": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "default_tab": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "__schema0": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "__schema1": {
+            "type": "string",
+            "enum": [
+              "details",
+              "reports"
+            ]
+          },
+          "__schema2": {
+            "type": "string",
+            "enum": [
+              "details",
+              "reports"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "readings": [
+    {
+      "id": "blood-pressure",
+      "label": "Blood Pressure"
+    },
+    {
+      "id": "pulse",
+      "label": "Pulse"
+    },
+    {
+      "id": "temperature",
+      "label": "Temperature"
+    },
+    {
+      "id": "respiratory-rate",
+      "label": "Respiratory Rate"
+    },
+    {
+      "id": "spo2",
+      "label": "SpO2"
+    }
+  ],
+  "sources": [
+    {
+      "id": "medications",
+      "label": "Medications",
+      "description": "Medicines prescribed in this encounter, one row per medicine.",
+      "fields": [
+        {
+          "id": "name",
+          "label": "Medicine",
+          "kind": "text"
+        },
+        {
+          "id": "dosage",
+          "label": "Dosage",
+          "kind": "text"
+        },
+        {
+          "id": "status",
+          "label": "Status",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "priority",
+          "label": "Priority",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "prescribed_on",
+          "label": "Prescribed On",
+          "kind": "date"
+        },
+        {
+          "id": "prescribed_by",
+          "label": "Prescribed by",
+          "kind": "person"
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "id": "investigations",
+      "label": "Investigations",
+      "description": "Investigations and other service requests ordered in this encounter, such as lab tests and scans.",
+      "fields": [
+        {
+          "id": "name",
+          "label": "Investigation",
+          "kind": "text"
+        },
+        {
+          "id": "status",
+          "label": "Status",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "priority",
+          "label": "Priority",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "category",
+          "label": "Category",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "requested_on",
+          "label": "Requested on",
+          "kind": "date"
+        },
+        {
+          "id": "requested_by",
+          "label": "Requested By",
+          "kind": "person"
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "id": "diagnoses",
+      "label": "Diagnoses",
+      "description": "Diagnoses and chronic conditions recorded in this encounter.",
+      "fields": [
+        {
+          "id": "name",
+          "label": "Diagnosis",
+          "kind": "text"
+        },
+        {
+          "id": "category",
+          "label": "Category",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "clinical_status",
+          "label": "Clinical status",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "verification_status",
+          "label": "Verification",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "severity",
+          "label": "Severity",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "onset",
+          "label": "Onset",
+          "kind": "date"
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "kind": "text"
+        },
+        {
+          "id": "recorded_by",
+          "label": "Recorded by",
+          "kind": "person"
+        }
+      ]
+    },
+    {
+      "id": "symptoms",
+      "label": "Symptoms",
+      "description": "Symptoms recorded in this encounter.",
+      "fields": [
+        {
+          "id": "name",
+          "label": "Symptom",
+          "kind": "text"
+        },
+        {
+          "id": "clinical_status",
+          "label": "Clinical status",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "verification_status",
+          "label": "Verification",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "severity",
+          "label": "Severity",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "onset",
+          "label": "Onset",
+          "kind": "date"
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "kind": "text"
+        },
+        {
+          "id": "recorded_by",
+          "label": "Recorded by",
+          "kind": "person"
+        }
+      ]
+    },
+    {
+      "id": "allergies",
+      "label": "Allergies",
+      "description": "The patient's allergies and intolerances.",
+      "fields": [
+        {
+          "id": "name",
+          "label": "Allergen",
+          "kind": "text"
+        },
+        {
+          "id": "category",
+          "label": "Category",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "criticality",
+          "label": "Criticality",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "clinical_status",
+          "label": "Clinical status",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "verification_status",
+          "label": "Verification",
+          "kind": "badge",
+          "groupable": true
+        },
+        {
+          "id": "last_occurrence",
+          "label": "Last occurrence",
+          "kind": "date"
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "kind": "text"
+        },
+        {
+          "id": "recorded_by",
+          "label": "Recorded by",
+          "kind": "person"
+        }
+      ]
+    }
+  ],
+  "bricks": [
+    {
+      "kind": "widget",
+      "description": "An existing CARE encounter widget, named by `type`. It brings its own heading, data and empty state."
+    },
+    {
+      "kind": "readings_chart",
+      "description": "Charts of readings over time, one per id in `readings`. The clinician can switch them to a table and change the time span."
+    },
+    {
+      "kind": "table",
+      "description": "A table of one data source. `columns` are field ids of that source, in order."
+    },
+    {
+      "kind": "list",
+      "description": "A compact list of one data source: `primary` and `secondary` text, and a `badge` field as a coloured label."
+    },
+    {
+      "kind": "chart",
+      "description": "A bar chart that counts the rows of one data source by a groupable field (`group_by`), such as investigations by status."
+    },
+    {
+      "kind": "tiles",
+      "description": "Number tiles: how many rows each named data source has. Good as a first row."
+    },
+    {
+      "kind": "people",
+      "description": "The care team of the encounter, with names and roles."
+    },
+    {
+      "kind": "title",
+      "description": "A heading. `level` 1 is the largest, 3 the smallest."
+    },
+    {
+      "kind": "caption",
+      "description": "One short line of plain helper text. Never a statement about the patient."
+    },
+    {
+      "kind": "divider",
+      "description": "A horizontal line between blocks."
+    },
+    {
+      "kind": "section",
+      "description": "A titled card that groups a few blocks."
+    },
+    {
+      "kind": "tabs",
+      "description": "Tabs; each has a label and its own blocks. Use for alternatives the clinician switches between."
+    },
+    {
+      "kind": "accordion",
+      "description": "Fold-out items; each has a label and its own blocks."
+    }
+  ]
+}

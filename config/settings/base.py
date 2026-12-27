@@ -805,3 +805,26 @@ FILE_UPLOAD_EXPIRY_HOURS = env.int("FILE_UPLOAD_EXPIRY_HOURS", default=24)
 ENABLE_PROMETHEUS_METRICS = env.bool("ENABLE_PROMETHEUS_METRICS", default=True)
 # Seconds to cache the collected metrics; set to 0 to collect on every scrape.
 PROMETHEUS_METRICS_CACHE_TTL = env.int("PROMETHEUS_METRICS_CACHE_TTL", default=600)
+
+# Generative view (proof of concept)
+# ------------------------------------------------------------------------------
+# A clinician describes a view; a model arranges blocks for it. The call carries
+# no patient data. See care/generative_view/.
+GENERATIVE_VIEW_ENABLED = env.bool("GENERATIVE_VIEW_ENABLED", default=False)
+# "auto" calls a model when a key is set and uses the built-in simulator
+# otherwise; "simulated" never calls a model; "openai_compatible" always does.
+GENERATIVE_VIEW_PROVIDER = env("GENERATIVE_VIEW_PROVIDER", default="auto")
+GENERATIVE_VIEW_API_KEY = env("GENERATIVE_VIEW_API_KEY", default="")
+# Any service that speaks the OpenAI chat-completions format.
+GENERATIVE_VIEW_API_BASE = env(
+    "GENERATIVE_VIEW_API_BASE", default="https://api.openai.com/v1"
+)
+GENERATIVE_VIEW_MODEL = env("GENERATIVE_VIEW_MODEL", default="gpt-5.4-mini")
+GENERATIVE_VIEW_TIMEOUT_SECONDS = env.float(
+    "GENERATIVE_VIEW_TIMEOUT_SECONDS", default=30
+)
+# "auto" tries strict structured output, then plain JSON mode if the provider
+# rejects the schema; "json_schema" and "json_object" force one of them.
+GENERATIVE_VIEW_RESPONSE_FORMAT = env("GENERATIVE_VIEW_RESPONSE_FORMAT", default="auto")
+# Per user. See https://django-ratelimit.readthedocs.io/en/stable/rates.html
+GENERATIVE_VIEW_RATE_LIMIT = env("GENERATIVE_VIEW_RATE_LIMIT", default="30/h")

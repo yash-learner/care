@@ -10,6 +10,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from care.generative_view.api import ComposeViewAPIView
 from care.users.api.viewsets.change_password import ChangePasswordView
 from care.users.reset_password_views import (
     ResetPasswordCheck,
@@ -61,6 +62,11 @@ urlpatterns = [
         "api/v1/password_change/",
         ChangePasswordView.as_view(),
         name="change_password_view",
+    ),
+    path(
+        "api/v1/generative_view/compose/",
+        ComposeViewAPIView.as_view(),
+        name="generative-view-compose",
     ),
     path("api/v1/", include(api_router.urlpatterns)),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),

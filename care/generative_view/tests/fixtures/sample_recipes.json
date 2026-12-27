@@ -1,0 +1,167 @@
+{
+  "summary": {
+    "version": 1,
+    "title": "Encounter summary",
+    "rows": [
+      {
+        "columns": [
+          {
+            "span": 12,
+            "blocks": [
+              {
+                "kind": "tiles",
+                "items": [
+                  {
+                    "source": "diagnoses"
+                  },
+                  {
+                    "source": "medications"
+                  },
+                  {
+                    "source": "allergies"
+                  },
+                  {
+                    "source": "investigations"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "span": 7,
+            "blocks": [
+              {
+                "kind": "widget",
+                "type": "diagnosis"
+              },
+              {
+                "kind": "widget",
+                "type": "symptoms"
+              }
+            ]
+          },
+          {
+            "span": 5,
+            "blocks": [
+              {
+                "kind": "widget",
+                "type": "current_medications"
+              },
+              {
+                "kind": "widget",
+                "type": "allergies"
+              },
+              {
+                "kind": "people"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vitals_trend": {
+    "version": 1,
+    "title": "Vitals trend",
+    "rows": [
+      {
+        "columns": [
+          {
+            "span": 7,
+            "blocks": [
+              {
+                "kind": "readings_chart",
+                "readings": [
+                  "blood-pressure",
+                  "pulse",
+                  "spo2"
+                ],
+                "height": 200
+              }
+            ]
+          },
+          {
+            "span": 5,
+            "blocks": [
+              {
+                "kind": "widget",
+                "type": "vitals"
+              },
+              {
+                "kind": "list",
+                "source": "medications",
+                "primary": "name",
+                "secondary": "dosage",
+                "badge": "status",
+                "limit": 8
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "investigations": {
+    "version": 1,
+    "title": "Investigations",
+    "rows": [
+      {
+        "columns": [
+          {
+            "span": 8,
+            "blocks": [
+              {
+                "kind": "tabs",
+                "tabs": [
+                  {
+                    "label": "Recent",
+                    "blocks": [
+                      {
+                        "kind": "widget",
+                        "type": "outstanding_orders"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "All",
+                    "blocks": [
+                      {
+                        "kind": "table",
+                        "source": "investigations",
+                        "columns": [
+                          "name",
+                          "status",
+                          "priority",
+                          "requested_on",
+                          "requested_by"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "span": 4,
+            "blocks": [
+              {
+                "kind": "chart",
+                "source": "investigations",
+                "group_by": "status"
+              },
+              {
+                "kind": "widget",
+                "type": "reports"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
