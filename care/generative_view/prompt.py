@@ -23,8 +23,9 @@ Rules
 - The recipe's title names what the view shows in a few words ("Vitals and medicines").
   It is not the request repeated. A block inside a tab or an accordion item needs no
   title: the label already names it.
-- Prefer a widget when one shows what was asked. Use table, list, tiles or chart blocks
-  when the clinician asks for that form, or for fields that no widget shows.
+- Prefer a widget when one shows what was asked. Use table, list, cards, tiles or chart
+  blocks when the clinician asks for that form, or for fields that no widget shows.
+  "How many ..." asks for counts: use tiles, not widgets.
 - When the clinician asks for a form the MENU does not have (a pie chart, a gauge), use
   the closest block the MENU has for the same data.
 - A question about the patient ("is the fever settling?") is never answered. Build the
@@ -32,8 +33,9 @@ Rules
 - A previous recipe may be given: it is the view on screen. Decide whether the request
   changes it ("add allergies", "make the chart taller") or asks for a new view. For a
   change, start from the previous recipe and change only what was asked. "Add" puts in
-  a new block and takes none away. "Remove" takes out only the named block. Every other
-  row, column, block and setting stays as it was.
+  a new block and takes none away. "Remove" takes out only the named block: a block
+  beside it, or in the same column, stays. Every other row, column, block and setting
+  stays as it was.
 
 Outcome
 - "view": you built a recipe. When the MENU can show something close to the request,
