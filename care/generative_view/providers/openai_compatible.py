@@ -29,6 +29,19 @@ FORMAT_AUTO = "auto"  # strict first; plain JSON if the provider rejects it
 _ACCEPTED_FORMAT: dict[tuple[str, str, str], int] = {}
 
 
+MAX_REASON_CHARS = 300
+
+
+def _rejection_reason(response: requests.Response) -> str:
+    """Why the provider refused a request, in its own words, cut short."""
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):
+        return "no reason given"
+    message = error.get("message") if isinstance(error, dict) else error
+    return str(message or "no reason given")[:MAX_REASON_CHARS]
+
+
 class OpenAICompatibleProvider(Provider):
     name = "openai_compatible"
 
@@ -75,10 +88,14 @@ class OpenAICompatibleProvider(Provider):
             response = self._post(data, extra_messages, formats[index])
             is_last = index == len(formats) - 1
             if response.status_code == HTTP_BAD_REQUEST and not is_last:
-                # The provider, or this model, does not take this format.
-                logger.info(
-                    "generative_view: answer format %s rejected, trying a simpler one",
+                # The provider, or this model, does not take this format. Its
+                # reason is about the request's shape, so it is safe to log,
+                # and without it the fall back would go unnoticed.
+                logger.warning(
+                    "generative_view: answer format %s rejected, trying a simpler "
+                    "one: %s",
                     index,
+                    _rejection_reason(response),
                 )
                 continue
             if response.status_code == HTTP_OK and index > first:

@@ -228,7 +228,40 @@ def to_strict_schema(schema: dict[str, Any], *, limits: bool = True) -> dict[str
             node = {**node, "description": f"{described} {hint}" if described else hint}
         return {key: value for key, value in node.items() if key in kept}
 
-    return _transform(copy.deepcopy(schema), visit)
+    return _transform(_inline_described_refs(copy.deepcopy(schema)), visit)
+
+
+_REF_PREFIX = "#/$defs/"
+
+
+def _inline_described_refs(schema: dict[str, Any]) -> dict[str, Any]:
+    """
+    Strict output refuses a `$ref` that has another keyword beside it, such as
+    a description of its own. Such a reference is replaced by a copy of what
+    it points to, with the extra keywords on top. A plain `$ref` is kept.
+    """
+    definitions = schema.get("$defs")
+    if not isinstance(definitions, dict):
+        return schema
+
+    def resolve(node: Any, inlining: tuple[str, ...]) -> Any:
+        if isinstance(node, list):
+            return [resolve(item, inlining) for item in node]
+        if not isinstance(node, dict):
+            return node
+        ref = node.get("$ref")
+        if isinstance(ref, str) and len(node) > 1:
+            name = ref.removeprefix(_REF_PREFIX)
+            target = definitions.get(name) if ref.startswith(_REF_PREFIX) else None
+            if not isinstance(target, dict) or name in inlining:
+                # Nothing to copy, or it points back at itself: keep the bare
+                # reference, which strict output accepts.
+                return {"$ref": ref}
+            extra = {key: value for key, value in node.items() if key != "$ref"}
+            return resolve({**copy.deepcopy(target), **extra}, (*inlining, name))
+        return {key: resolve(value, inlining) for key, value in node.items()}
+
+    return resolve(schema, ())
 
 
 def _limit_hint(node: dict) -> str:

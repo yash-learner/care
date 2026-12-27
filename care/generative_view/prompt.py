@@ -11,7 +11,7 @@ Layout
 - A recipe has rows. A row has columns. A column has blocks, drawn top to bottom.
 - A row is 12 units wide and its column spans fill it: one column is 12, two are 6 + 6
   (or 8 + 4), three are 4 + 4 + 4. "Side by side" means columns in one row.
-- Prefer one to three columns. Show only what was asked for.
+- Prefer one to three columns. Show only what was asked for, and show each thing once.
 - Keep the order the clinician names things in: the first one goes left, or on top.
 
 Rules

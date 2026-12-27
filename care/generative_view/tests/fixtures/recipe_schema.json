@@ -91,7 +91,7 @@
               "maxLength": 200
             },
             "blocks": {
-              "$ref": "#/$defs/__schema23"
+              "$ref": "#/$defs/__schema38"
             }
           },
           "required": [
@@ -113,7 +113,7 @@
               "maxItems": 5,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema24"
+                "$ref": "#/$defs/__schema39"
               }
             }
           },
@@ -135,7 +135,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema25"
+                "$ref": "#/$defs/__schema40"
               }
             }
           },
@@ -585,9 +585,17 @@
                 "priority"
               ]
             },
+            "layout": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema13"
+              }
+            },
             "per_row": {
-              "description": "How many cards sit side by side on a wide screen.",
-              "$ref": "#/$defs/__schema13"
+              "description": "How many cards sit side by side on a wide screen. \"Two per row\" is 2 here, in one block: not two columns of the view.",
+              "$ref": "#/$defs/__schema16"
             },
             "limit": {
               "type": "integer",
@@ -650,7 +658,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema14"
+                "$ref": "#/$defs/__schema17"
               }
             },
             "limit": {
@@ -681,227 +689,243 @@
               "const": "investigations"
             },
             "primary": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "secondary": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority",
-                "category"
-              ]
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 20
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "primary"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "cards"
-            },
-            "source": {
-              "type": "string",
-              "const": "investigations"
-            },
-            "primary": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "fields": {
-              "minItems": 1,
-              "maxItems": 5,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema14"
-              }
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority",
-                "category"
-              ]
-            },
-            "per_row": {
-              "description": "How many cards sit side by side on a wide screen.",
-              "$ref": "#/$defs/__schema15"
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 24
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "primary"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "chart"
-            },
-            "source": {
-              "type": "string",
-              "const": "investigations"
-            },
-            "group_by": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority",
-                "category"
-              ]
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "group_by"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "table"
-            },
-            "source": {
-              "type": "string",
-              "const": "diagnoses"
-            },
-            "columns": {
-              "minItems": 1,
-              "maxItems": 6,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema16"
-              }
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "columns"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "list"
-            },
-            "source": {
-              "type": "string",
-              "const": "diagnoses"
-            },
-            "primary": {
-              "$ref": "#/$defs/__schema16"
-            },
-            "secondary": {
-              "$ref": "#/$defs/__schema16"
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "category",
-                "clinical_status",
-                "verification_status",
-                "severity"
-              ]
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 20
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "primary"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "cards"
-            },
-            "source": {
-              "type": "string",
-              "const": "diagnoses"
-            },
-            "primary": {
-              "$ref": "#/$defs/__schema16"
-            },
-            "fields": {
-              "minItems": 1,
-              "maxItems": 5,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema16"
-              }
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "category",
-                "clinical_status",
-                "verification_status",
-                "severity"
-              ]
-            },
-            "per_row": {
-              "description": "How many cards sit side by side on a wide screen.",
               "$ref": "#/$defs/__schema17"
             },
+            "secondary": {
+              "$ref": "#/$defs/__schema17"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "status",
+                "priority",
+                "category"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "primary"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cards"
+            },
+            "source": {
+              "type": "string",
+              "const": "investigations"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema17"
+            },
+            "fields": {
+              "minItems": 1,
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema17"
+              }
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "status",
+                "priority",
+                "category"
+              ]
+            },
+            "layout": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema18"
+              }
+            },
+            "per_row": {
+              "description": "How many cards sit side by side on a wide screen. \"Two per row\" is 2 here, in one block: not two columns of the view.",
+              "$ref": "#/$defs/__schema21"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "primary"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chart"
+            },
+            "source": {
+              "type": "string",
+              "const": "investigations"
+            },
+            "group_by": {
+              "type": "string",
+              "enum": [
+                "status",
+                "priority",
+                "category"
+              ]
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "group_by"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "table"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "columns": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema22"
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "columns"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "list"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema22"
+            },
+            "secondary": {
+              "$ref": "#/$defs/__schema22"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "category",
+                "clinical_status",
+                "verification_status",
+                "severity"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "primary"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cards"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema22"
+            },
+            "fields": {
+              "minItems": 1,
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema22"
+              }
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "category",
+                "clinical_status",
+                "verification_status",
+                "severity"
+              ]
+            },
+            "layout": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema23"
+              }
+            },
+            "per_row": {
+              "description": "How many cards sit side by side on a wide screen. \"Two per row\" is 2 here, in one block: not two columns of the view.",
+              "$ref": "#/$defs/__schema26"
+            },
             "limit": {
               "type": "integer",
               "minimum": 1,
@@ -965,7 +989,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema18"
+                "$ref": "#/$defs/__schema27"
               }
             },
             "limit": {
@@ -996,10 +1020,10 @@
               "const": "symptoms"
             },
             "primary": {
-              "$ref": "#/$defs/__schema18"
+              "$ref": "#/$defs/__schema27"
             },
             "secondary": {
-              "$ref": "#/$defs/__schema18"
+              "$ref": "#/$defs/__schema27"
             },
             "badge": {
               "type": "string",
@@ -1037,14 +1061,14 @@
               "const": "symptoms"
             },
             "primary": {
-              "$ref": "#/$defs/__schema18"
+              "$ref": "#/$defs/__schema27"
             },
             "fields": {
               "minItems": 1,
               "maxItems": 5,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema18"
+                "$ref": "#/$defs/__schema27"
               }
             },
             "badge": {
@@ -1055,9 +1079,17 @@
                 "severity"
               ]
             },
+            "layout": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema28"
+              }
+            },
             "per_row": {
-              "description": "How many cards sit side by side on a wide screen.",
-              "$ref": "#/$defs/__schema19"
+              "description": "How many cards sit side by side on a wide screen. \"Two per row\" is 2 here, in one block: not two columns of the view.",
+              "$ref": "#/$defs/__schema31"
             },
             "limit": {
               "type": "integer",
@@ -1121,7 +1153,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema20"
+                "$ref": "#/$defs/__schema32"
               }
             },
             "limit": {
@@ -1152,10 +1184,10 @@
               "const": "allergies"
             },
             "primary": {
-              "$ref": "#/$defs/__schema20"
+              "$ref": "#/$defs/__schema32"
             },
             "secondary": {
-              "$ref": "#/$defs/__schema20"
+              "$ref": "#/$defs/__schema32"
             },
             "badge": {
               "type": "string",
@@ -1194,14 +1226,14 @@
               "const": "allergies"
             },
             "primary": {
-              "$ref": "#/$defs/__schema20"
+              "$ref": "#/$defs/__schema32"
             },
             "fields": {
               "minItems": 1,
               "maxItems": 5,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema20"
+                "$ref": "#/$defs/__schema32"
               }
             },
             "badge": {
@@ -1213,9 +1245,17 @@
                 "verification_status"
               ]
             },
+            "layout": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema33"
+              }
+            },
             "per_row": {
-              "description": "How many cards sit side by side on a wide screen.",
-              "$ref": "#/$defs/__schema21"
+              "description": "How many cards sit side by side on a wide screen. \"Two per row\" is 2 here, in one block: not two columns of the view.",
+              "$ref": "#/$defs/__schema36"
             },
             "limit": {
               "type": "integer",
@@ -1276,7 +1316,7 @@
               "maxItems": 4,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema22"
+                "$ref": "#/$defs/__schema37"
               }
             }
           },
@@ -1425,11 +1465,111 @@
       ]
     },
     "__schema13": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema14"
+          }
+        },
+        "spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "__schema14": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "value"
+            },
+            "field": {
+              "$ref": "#/$defs/__schema12"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            },
+            "label": {
+              "description": "Show the name of the field before it.",
+              "$ref": "#/$defs/__schema15"
+            }
+          },
+          "required": [
+            "piece",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            }
+          },
+          "required": [
+            "piece",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema15": {
+      "type": "boolean"
+    },
+    "__schema16": {
       "type": "integer",
       "minimum": 1,
       "maximum": 4
     },
-    "__schema14": {
+    "__schema17": {
       "type": "string",
       "enum": [
         "name",
@@ -1441,12 +1581,112 @@
         "note"
       ]
     },
-    "__schema15": {
+    "__schema18": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema19"
+          }
+        },
+        "spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "__schema19": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "value"
+            },
+            "field": {
+              "$ref": "#/$defs/__schema17"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            },
+            "label": {
+              "description": "Show the name of the field before it.",
+              "$ref": "#/$defs/__schema20"
+            }
+          },
+          "required": [
+            "piece",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            }
+          },
+          "required": [
+            "piece",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema20": {
+      "type": "boolean"
+    },
+    "__schema21": {
       "type": "integer",
       "minimum": 1,
       "maximum": 4
     },
-    "__schema16": {
+    "__schema22": {
       "type": "string",
       "enum": [
         "name",
@@ -1459,12 +1699,112 @@
         "recorded_by"
       ]
     },
-    "__schema17": {
+    "__schema23": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema24"
+          }
+        },
+        "spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "__schema24": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "value"
+            },
+            "field": {
+              "$ref": "#/$defs/__schema22"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            },
+            "label": {
+              "description": "Show the name of the field before it.",
+              "$ref": "#/$defs/__schema25"
+            }
+          },
+          "required": [
+            "piece",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            }
+          },
+          "required": [
+            "piece",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema25": {
+      "type": "boolean"
+    },
+    "__schema26": {
       "type": "integer",
       "minimum": 1,
       "maximum": 4
     },
-    "__schema18": {
+    "__schema27": {
       "type": "string",
       "enum": [
         "name",
@@ -1476,12 +1816,112 @@
         "recorded_by"
       ]
     },
-    "__schema19": {
+    "__schema28": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema29"
+          }
+        },
+        "spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "__schema29": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "value"
+            },
+            "field": {
+              "$ref": "#/$defs/__schema27"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            },
+            "label": {
+              "description": "Show the name of the field before it.",
+              "$ref": "#/$defs/__schema30"
+            }
+          },
+          "required": [
+            "piece",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            }
+          },
+          "required": [
+            "piece",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema30": {
+      "type": "boolean"
+    },
+    "__schema31": {
       "type": "integer",
       "minimum": 1,
       "maximum": 4
     },
-    "__schema20": {
+    "__schema32": {
       "type": "string",
       "enum": [
         "name",
@@ -1494,12 +1934,112 @@
         "recorded_by"
       ]
     },
-    "__schema21": {
+    "__schema33": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema34"
+          }
+        },
+        "spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "__schema34": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "value"
+            },
+            "field": {
+              "$ref": "#/$defs/__schema32"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            },
+            "label": {
+              "description": "Show the name of the field before it.",
+              "$ref": "#/$defs/__schema35"
+            }
+          },
+          "required": [
+            "piece",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "strong",
+                "normal",
+                "muted",
+                "small"
+              ]
+            }
+          },
+          "required": [
+            "piece",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piece": {
+              "type": "string",
+              "const": "divider"
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema35": {
+      "type": "boolean"
+    },
+    "__schema36": {
       "type": "integer",
       "minimum": 1,
       "maximum": 4
     },
-    "__schema22": {
+    "__schema37": {
       "type": "object",
       "properties": {
         "source": {
@@ -1523,7 +2063,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema23": {
+    "__schema38": {
       "minItems": 1,
       "maxItems": 6,
       "type": "array",
@@ -1531,7 +2071,7 @@
         "$ref": "#/$defs/__schema3"
       }
     },
-    "__schema24": {
+    "__schema39": {
       "type": "object",
       "properties": {
         "label": {
@@ -1540,7 +2080,7 @@
           "maxLength": 40
         },
         "blocks": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema38"
         }
       },
       "required": [
@@ -1549,7 +2089,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema25": {
+    "__schema40": {
       "type": "object",
       "properties": {
         "label": {
@@ -1558,7 +2098,7 @@
           "maxLength": 80
         },
         "blocks": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema38"
         }
       },
       "required": [

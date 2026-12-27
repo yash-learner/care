@@ -550,7 +550,7 @@
     },
     {
       "kind": "cards",
-      "description": "A grid of cards, one per record of a data source. `primary` is the heading of a card, `fields` (the two to four most useful) are listed under it with their labels, and a `badge` field shows as a coloured label."
+      "description": "A grid of cards, one per record of a data source. Standard card: `primary` is its heading, `fields` (the two to four most useful) are listed under it with their labels, and a `badge` field shows as a coloured label. Designed card: when the clinician describes how a card should look, give `layout` instead of `fields` and `badge`. It lists the lines of a card from top to bottom. A line holds pieces from left to right: a field's `value` in a text style (a coloured label or a person draws as one), fixed `text` such as \"Ordered by\", or a `divider`. `spread` pushes the last piece to the right edge."
     },
     {
       "kind": "chart",
