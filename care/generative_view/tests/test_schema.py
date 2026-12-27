@@ -65,10 +65,57 @@ class EnvelopeSchemaTests(SimpleTestCase):
         block = {"kind": "table", "source": "allergies", "columns": ["dosage"]}
         self.assert_rejected(view(recipe(block)))
 
-    def test_limits_of_the_contract_still_apply(self):
-        too_long = {"kind": "caption", "text": "x" * 201}
-        self.assert_rejected(view(recipe(too_long)))
-        self.assert_rejected(view(recipe({"kind": "divider"}, span=13)))
+    def test_an_answer_over_a_size_limit_is_cut_back_not_refused(self):
+        # What a real model sent: every field of the source, one more than fits.
+        columns = [
+            "name",
+            "dosage",
+            "status",
+            "priority",
+            "prescribed_on",
+            "prescribed_by",
+            "note",
+        ]
+        answer = view(
+            recipe(
+                {"kind": "table", "source": "medications", "columns": columns},
+                {"kind": "caption", "text": "x" * 201},
+                {"kind": "readings_chart", "readings": ["pulse"], "height": 5000},
+                {"kind": "readings_chart", "readings": ["pulse"], "height": 5},
+                span=13,
+            )
+        )
+        before = str(answer)
+        with self.assertLogs(schema.logger, "INFO") as logs:
+            checked = schema.validate_answer(answer, self.envelope)
+        table, caption, tall, short = helpers.blocks(checked["recipe"])
+        self.assertEqual(table["columns"], columns[:6])
+        self.assertEqual(caption["text"], "x" * 200)
+        self.assertEqual((tall["height"], short["height"]), (600, 120))
+        self.assertEqual(helpers.spans(checked["recipe"]), [[12]])
+        self.assertEqual(str(answer), before, "the provider's answer is not changed")
+        # The log names the places and the rules, never the text.
+        message = logs.records[0].getMessage()
+        self.assertIn("blocks/0/columns (maxItems)", message)
+        self.assertNotIn("xxx", message)
+
+    def test_too_many_blocks_are_cut_back_with_what_is_inside_them(self):
+        blocks = [{"kind": "caption", "text": "y" * 300} for _ in range(9)]
+        checked = schema.validate_answer(view(recipe(*blocks)), self.envelope)
+        kept = helpers.blocks(checked["recipe"])
+        self.assertEqual(len(kept), 8)
+        self.assertEqual({len(block["text"]) for block in kept}, {200})
+
+    def test_what_cutting_back_cannot_mend_is_still_refused(self):
+        too_few = {"kind": "tiles", "items": []}
+        error = self.assert_rejected(view(recipe(too_few)))
+        self.assertEqual(
+            error.errors,
+            [
+                "recipe/rows/0/columns/0/blocks/0/items: "
+                "too few items (0), at least 1 needed"
+            ],
+        )
 
     def test_nulls_from_strict_output_count_as_absent(self):
         block = {
@@ -88,6 +135,48 @@ class EnvelopeSchemaTests(SimpleTestCase):
         error = self.assert_rejected(view(recipe({"kind": "caption"})))
         self.assertTrue(error.errors)
         self.assertTrue(error.errors[0].startswith("recipe"))
+
+    def test_only_the_option_that_was_meant_complains(self):
+        # Not the fields of every other source, which would bury the reason.
+        block = {"kind": "table", "source": "allergies", "columns": ["dosage"]}
+        error = self.assert_rejected(view(recipe(block)))
+        self.assertEqual(len(error.errors), 1)
+        self.assertIn("'dosage' is not one of", error.errors[0])
+        self.assertIn("criticality", error.errors[0])
+
+    def test_a_block_inside_tabs_is_explained_too(self):
+        chart = {"kind": "readings_chart", "readings": ["made-up"]}
+        tabs = {
+            "kind": "tabs",
+            "tabs": [
+                {"label": "Trends", "blocks": [chart]},
+                {"label": "Allergies", "blocks": [{"kind": "divider"}]},
+            ],
+        }
+        error = self.assert_rejected(view(recipe(tabs)))
+        self.assertEqual(len(error.errors), 1)
+        self.assertTrue(
+            error.errors[0].startswith(
+                "recipe/rows/0/columns/0/blocks/0/tabs/0/blocks/0/readings/0: "
+                "'made-up' is not one of"
+            ),
+            error.errors,
+        )
+
+    def test_a_kind_that_does_not_exist_says_what_to_check(self):
+        error = self.assert_rejected(view(recipe({"kind": "pie", "source": "x"})))
+        self.assertEqual(len(error.errors), 1)
+        self.assertIn("fits none of the allowed options", error.errors[0])
+        self.assertIn("kind", error.errors[0])
+
+    def test_places_for_the_log_carry_no_text_of_the_answer(self):
+        block = {"kind": "table", "source": "allergies", "columns": ["Name Surname"]}
+        error = self.assert_rejected(view(recipe(block)))
+        self.assertEqual(
+            error.places, ["recipe/rows/0/columns/0/blocks/0/columns/0 (enum)"]
+        )
+        # The reasons are for the model, which wrote the text itself.
+        self.assertIn("Name Surname", error.errors[0])
 
 
 class RecipeSchemaSafetyTests(SimpleTestCase):
@@ -170,9 +259,31 @@ class StrictSchemaTests(SimpleTestCase):
     def test_it_is_still_a_valid_schema(self):
         Draft202012Validator.check_schema(self.strict)
 
-    def test_only_strict_keywords_remain(self):
+    def test_only_strict_keywords_and_size_limits_remain(self):
+        allowed = schema.STRICT_KEYWORDS | schema.LIMIT_KEYWORDS
         for node in self.schemas(self.strict):
+            self.assertLessEqual(set(node), allowed, node)
+
+    def table_columns(self, strict):
+        return next(
+            node["properties"]["columns"]
+            for node in self.schemas(strict)
+            if node.get("properties", {}).get("kind", {}).get("enum") == ["table"]
+        )
+
+    def test_size_limits_go_to_the_provider(self):
+        # A provider that enforces them cannot answer with a seventh column.
+        columns = self.table_columns(self.strict)
+        self.assertEqual((columns["minItems"], columns["maxItems"]), (1, 6))
+
+    def test_without_limits_they_are_put_in_words(self):
+        strict = schema.to_strict_schema(self.envelope, limits=False)
+        Draft202012Validator.check_schema(strict)
+        for node in self.schemas(strict):
             self.assertLessEqual(set(node), schema.STRICT_KEYWORDS, node)
+        self.assertEqual(
+            self.table_columns(strict)["description"], "Limits: 1 to 6 items."
+        )
 
     def test_every_object_is_closed_and_lists_all_its_properties(self):
         objects = [

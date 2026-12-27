@@ -58,7 +58,10 @@ def compose(
         try:
             checked = validate_answer(answer, envelope)
         except AnswerInvalidError as error:
-            logger.info("generative_view: answer rejected (%s), asking again", error)
+            logger.info(
+                "generative_view: answer rejected at %s, asking again",
+                ", ".join(error.places),
+            )
             checked = validate_answer(
                 provider.repair(data, answer, error.errors), envelope
             )
@@ -66,7 +69,9 @@ def compose(
         logger.warning("generative_view: provider failed: %s", error.detail)
         raise ComposeFailedError("provider_unavailable") from error
     except AnswerInvalidError as error:
-        logger.warning("generative_view: answer rejected twice: %s", error)
+        logger.warning(
+            "generative_view: answer rejected twice, at %s", ", ".join(error.places)
+        )
         raise ComposeFailedError("invalid_answer") from error
     return ComposeResponseSpec(
         outcome=checked["outcome"],

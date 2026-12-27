@@ -7,17 +7,18 @@ checks the answer here before it leaves the server.
 """
 
 import copy
+import logging
 from typing import Any
 
 from jsonschema import Draft202012Validator
-from jsonschema.exceptions import SchemaError
+from jsonschema.exceptions import SchemaError, ValidationError
 from referencing import Registry
 
 from care.generative_view.spec import Outcome
 
 # Keywords a "strict" structured-output schema may carry. Everything else
-# (length and count limits, patterns, defaults) is dropped for the provider and
-# enforced by `validate_answer` instead.
+# (patterns, defaults) is dropped for the provider and enforced by
+# `validate_answer` instead.
 STRICT_KEYWORDS = frozenset(
     {
         "type",
@@ -31,6 +32,13 @@ STRICT_KEYWORDS = frozenset(
         "$defs",
         "description",
     }
+)
+# Size limits. OpenAI takes them in strict output and mostly keeps to them. A
+# provider that rejects them is sent the same schema without them:
+# `to_strict_schema(..., limits=False)` words them in descriptions. An answer
+# that still overshoots one is cut back by `validate_answer`.
+LIMIT_KEYWORDS = frozenset(
+    {"minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum"}
 )
 # Keywords with no strict equivalent. A schema that needs them is sent in
 # plain JSON mode instead.
@@ -56,6 +64,8 @@ UNSAFE_VALIDATION_KEYWORDS = frozenset({"pattern", "format"})
 
 MAX_SCHEMA_DEPTH = 40
 
+logger = logging.getLogger(__name__)
+
 
 class RecipeSchemaError(ValueError):
     """The recipe schema from the client cannot be used."""
@@ -66,11 +76,16 @@ class StrictSchemaUnsupportedError(ValueError):
 
 
 class AnswerInvalidError(ValueError):
-    """The provider's answer does not match the envelope."""
+    """
+    The provider's answer does not match the envelope. `errors` say what is
+    wrong, for the model to correct. `places` name where and which rule, with
+    no text from the answer, for logs.
+    """
 
-    def __init__(self, errors: list[str]):
+    def __init__(self, errors: list[str], places: list[str] | None = None):
         super().__init__("; ".join(errors))
         self.errors = errors
+        self.places = places or []
 
 
 # Keywords whose value maps names to schemas, holds one schema, or lists schemas.
@@ -169,12 +184,14 @@ def build_envelope_schema(recipe_schema: dict[str, Any]) -> dict[str, Any]:
     return envelope
 
 
-def to_strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
+def to_strict_schema(schema: dict[str, Any], *, limits: bool = True) -> dict[str, Any]:
     """
     The same shape in the subset that strict structured output accepts: every
     property required (optional ones may be null instead), no extra
-    properties, and only the keywords in `STRICT_KEYWORDS`.
+    properties, and only the keywords in `STRICT_KEYWORDS`, plus the size
+    limits when `limits` is set. Without it, a limit becomes a description.
     """
+    kept = STRICT_KEYWORDS | LIMIT_KEYWORDS if limits else STRICT_KEYWORDS
 
     def visit(node: dict) -> dict:
         unsupported = UNSUPPORTED_IN_STRICT.intersection(node)
@@ -205,9 +222,31 @@ def to_strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
                 "required": [],
                 "additionalProperties": False,
             }
-        return {key: value for key, value in node.items() if key in STRICT_KEYWORDS}
+        hint = "" if limits else _limit_hint(node)
+        if hint:
+            described = node.get("description")
+            node = {**node, "description": f"{described} {hint}" if described else hint}
+        return {key: value for key, value in node.items() if key in kept}
 
     return _transform(copy.deepcopy(schema), visit)
+
+
+def _limit_hint(node: dict) -> str:
+    """A schema's size limits in words, such as "Limits: 1 to 6 items."."""
+    parts = []
+    for low, high, unit in (
+        ("minItems", "maxItems", " items"),
+        ("minLength", "maxLength", " characters"),
+        ("minimum", "maximum", ""),
+    ):
+        least, most = node.get(low), node.get(high)
+        if least is not None and most is not None:
+            parts.append(f"{least} to {most}{unit}")
+        elif most is not None:
+            parts.append(f"at most {most}{unit}")
+        elif least is not None:
+            parts.append(f"at least {least}{unit}")
+    return f"Limits: {', '.join(parts)}." if parts else ""
 
 
 def _nullable(schema: Any) -> Any:
@@ -245,23 +284,164 @@ def normalize_answer(answer: Any) -> Any:
     return {**answer, "recipe": prune_nulls(recipe) if recipe is not None else None}
 
 
+# Clear wording for a broken size limit. The default message repeats the whole
+# value, which hides the reason.
+_SIZE_REASONS = {
+    "maxItems": "too many items ({size}), at most {limit} allowed",
+    "minItems": "too few items ({size}), at least {limit} needed",
+    "maxLength": "too long ({size} characters), at most {limit} allowed",
+    "minLength": "too short ({size} characters), at least {limit} needed",
+    "maximum": "too high ({value}), at most {limit} allowed",
+    "minimum": "too low ({value}), at least {limit} needed",
+}
+_ONE_OF_MANY = frozenset({"anyOf", "oneOf"})
+MAX_REASONS = 5
+
+
+def _aimed_options(error: ValidationError) -> list[list[ValidationError]]:
+    """
+    The complaints of each option the value was aiming at, for a value that
+    fits none of several options. An option with another fixed marker (`kind`,
+    `source`) or another type was not the aim.
+    """
+    options: dict[Any, list[ValidationError]] = {}
+    for sub in error.context or []:
+        options.setdefault(sub.relative_schema_path[0], []).append(sub)
+    return [
+        errors
+        for errors in options.values()
+        if not any(_is_other_option(sub) for sub in errors)
+    ]
+
+
+def _is_other_option(error: ValidationError) -> bool:
+    """True when the error says the value is a different option altogether."""
+    if error.validator == "type":
+        return not error.relative_path
+    if error.validator in _ONE_OF_MANY:
+        # A group of options, none of which was the aim.
+        return not error.relative_path and not _aimed_options(error)
+    one_value = error.validator == "const" or (
+        error.validator == "enum" and len(error.validator_value) == 1
+    )
+    return one_value and len(error.relative_path) <= 1
+
+
+def _useful_errors(error: ValidationError) -> list[ValidationError]:
+    """
+    The errors that say what is wrong. A value that fits none of several
+    options reports the complaints of every option. Only the option the value
+    was aiming at helps, so the others are left out.
+    """
+    if error.validator not in _ONE_OF_MANY:
+        return [error]
+    aimed_at = _aimed_options(error)
+    if not aimed_at:
+        return [error]
+    closest = min(aimed_at, key=len)
+    return [useful for sub in closest for useful in _useful_errors(sub)]
+
+
+def _markers(error: ValidationError) -> set[str]:
+    """The fixed markers that no option of the error accepts."""
+    found: set[str] = set()
+    for sub in error.context or []:
+        if sub.validator in _ONE_OF_MANY and not sub.relative_path:
+            found |= _markers(sub)
+        elif sub.relative_path and _is_other_option(sub):
+            found.add(str(sub.relative_path[0]))
+    return found
+
+
+def _place(error: ValidationError) -> str:
+    return "/".join(str(part) for part in error.absolute_path) or "(root)"
+
+
+def _reason(error: ValidationError) -> str:
+    value = error.instance
+    if error.validator in _SIZE_REASONS:
+        text = _SIZE_REASONS[error.validator].format(
+            size=len(value) if hasattr(value, "__len__") else "?",
+            value=value,
+            limit=error.validator_value,
+        )
+    elif error.validator in _ONE_OF_MANY:
+        markers = sorted(_markers(error))
+        text = "fits none of the allowed options"
+        if markers:
+            text += f" (check {', '.join(markers)} against the MENU)"
+    else:
+        text = error.message[:200]
+    return f"{_place(error)}: {text}"
+
+
+# An answer that overshoots a size limit is not wrong, only too much: a seventh
+# column in a table of six, a chart taller than the tallest. It is cut back to
+# the limit here, which costs nothing. Asking the model again costs a call.
+_TRIMS = {
+    "maxItems": lambda value, limit: value[:limit],
+    "maxLength": lambda value, limit: value[:limit].rstrip(),
+    "maximum": lambda _value, limit: limit,
+    "minimum": lambda _value, limit: limit,
+}
+
+
+def _find_errors(validator: Draft202012Validator, answer: Any) -> list:
+    return sorted(
+        (
+            useful
+            for error in validator.iter_errors(answer)
+            for useful in _useful_errors(error)
+        ),
+        key=lambda error: [str(part) for part in error.absolute_path],
+    )
+
+
+def _trim_to_limits(answer: Any, errors: list[ValidationError]) -> list[str]:
+    """Cut values that overshoot a size limit back to it. Returns the places."""
+    trimmed = []
+    # Outer values first: cutting a list may remove an inner value's place.
+    for error in sorted(errors, key=lambda error: len(error.absolute_path)):
+        if error.validator not in _TRIMS or not error.absolute_path:
+            continue
+        *path, last = error.absolute_path
+        try:
+            parent = answer
+            for part in path:
+                parent = parent[part]
+            parent[last] = _TRIMS[error.validator](parent[last], error.validator_value)
+        except (KeyError, IndexError, TypeError):
+            continue
+        trimmed.append(f"{_place(error)} ({error.validator})")
+    return trimmed
+
+
 def validate_answer(answer: Any, envelope: dict[str, Any]) -> dict[str, Any]:
-    """Return the answer if it matches the envelope; else raise with reasons."""
-    answer = normalize_answer(answer)
+    """
+    Return the answer if it matches the envelope; else raise with reasons.
+    A value that only overshoots a size limit is cut back to it first.
+    """
+    # A copy: the answer is changed in place when it is cut back.
+    answer = normalize_answer(copy.deepcopy(answer))
     # An explicit, empty registry: a reference is never fetched over the network.
     validator = Draft202012Validator(envelope, registry=Registry())
-    errors = sorted(validator.iter_errors(answer), key=lambda error: list(error.path))
+    errors = _find_errors(validator, answer)
     if errors:
+        trimmed = _trim_to_limits(answer, errors)
+        if trimmed:
+            logger.info("generative_view: answer cut back at %s", ", ".join(trimmed))
+            errors = _find_errors(validator, answer)
+    if errors:
+        shown = errors[:MAX_REASONS]
+        places = [f"{_place(error)} ({error.validator})" for error in shown]
         raise AnswerInvalidError(
-            [
-                f"{'/'.join(str(part) for part in error.absolute_path) or '(root)'}: "
-                f"{error.message[:200]}"
-                for error in errors[:5]
-            ]
+            [_reason(error) for error in shown], list(dict.fromkeys(places))
         )
     is_view = answer["outcome"] == Outcome.view.value
     if is_view and answer["recipe"] is None:
-        raise AnswerInvalidError(['recipe: required when the outcome is "view"'])
+        raise AnswerInvalidError(
+            ['recipe: required when the outcome is "view"'], ["recipe (required)"]
+        )
     if not is_view:
         answer = {**answer, "recipe": None}
     return answer

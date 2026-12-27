@@ -5,6 +5,7 @@ import requests
 from django.test import SimpleTestCase
 
 from care.generative_view import schema
+from care.generative_view.providers import openai_compatible
 from care.generative_view.providers.base import ComposeInput, ProviderError
 from care.generative_view.providers.openai_compatible import OpenAICompatibleProvider
 from care.generative_view.tests import helpers
@@ -37,6 +38,8 @@ def reply(content=None, status=200, message=None):
 
 class OpenAICompatibleProviderTests(SimpleTestCase):
     def setUp(self):
+        # What a provider accepted is remembered per process: start clean.
+        openai_compatible._ACCEPTED_FORMAT.clear()  # noqa: SLF001
         self.data = ComposeInput(
             request="Show vitals",
             menu=helpers.menu(),
@@ -81,6 +84,8 @@ class OpenAICompatibleProviderTests(SimpleTestCase):
             json.loads(user["content"]),
             {"request": "Show vitals", "menu": self.data.menu},
         )
+        # The request comes before the long menu: a model follows it better.
+        self.assertTrue(user["content"].startswith('{"request":"Show vitals","menu":'))
 
     def test_the_view_on_screen_goes_along_for_a_follow_up(self):
         data = ComposeInput(
@@ -96,27 +101,73 @@ class OpenAICompatibleProviderTests(SimpleTestCase):
             json.loads(user["content"])["previous_recipe"], ANSWER["recipe"]
         )
 
-    def test_auto_falls_back_to_json_mode_when_strict_is_rejected(self):
+    def test_the_limits_are_left_out_when_the_provider_rejects_them(self):
         responses = [reply(status=400), reply(json.dumps(ANSWER))]
         with patch(POST, side_effect=responses) as post:
             answer = self.provider().compose(self.data)
 
         self.assertEqual(answer, ANSWER)
         self.assertEqual(post.call_count, 2)
-        second = post.call_args_list[1].kwargs["json"]
-        self.assertEqual(second["response_format"], {"type": "json_object"})
+        second = post.call_args_list[1].kwargs["json"]["response_format"]
+        self.assertEqual(second["type"], "json_schema")
+        self.assertEqual(
+            second["json_schema"]["schema"],
+            schema.to_strict_schema(self.data.envelope, limits=False),
+        )
+
+    def test_auto_falls_back_to_json_mode_when_strict_is_rejected(self):
+        responses = [reply(status=400), reply(status=400), reply(json.dumps(ANSWER))]
+        with patch(POST, side_effect=responses) as post:
+            answer = self.provider().compose(self.data)
+
+        self.assertEqual(answer, ANSWER)
+        self.assertEqual(post.call_count, 3)
+        last = post.call_args_list[2].kwargs["json"]
+        self.assertEqual(last["response_format"], {"type": "json_object"})
         # In JSON mode the schema travels in the prompt instead.
-        self.assertIn("JSON Schema", second["messages"][0]["content"])
+        self.assertIn("JSON Schema", last["messages"][0]["content"])
         first = post.call_args_list[0].kwargs["json"]
         self.assertNotIn("JSON Schema", first["messages"][0]["content"])
 
-    def test_strict_only_does_not_fall_back(self):
+    def test_the_format_a_provider_took_is_remembered(self):
+        responses = [reply(status=400), reply(status=400), reply(json.dumps(ANSWER))]
+        with patch(POST, side_effect=responses):
+            self.provider().compose(self.data)
+
+        # The next request skips the two formats that were rejected.
+        with patch(POST, return_value=reply(json.dumps(ANSWER))) as post:
+            self.provider().compose(self.data)
+        self.assertEqual(post.call_count, 1)
+        self.assertEqual(
+            post.call_args.kwargs["json"]["response_format"], {"type": "json_object"}
+        )
+
+    def test_a_failed_request_is_not_remembered_as_a_format(self):
+        # Every format answers 400: something else is wrong (a bad model name).
+        with (
+            patch(POST, return_value=reply(status=400)),
+            self.assertRaises(ProviderError),
+        ):
+            self.provider().compose(self.data)
+
+        with patch(POST, return_value=reply(json.dumps(ANSWER))) as post:
+            self.provider().compose(self.data)
+        self.assertEqual(
+            post.call_args.kwargs["json"]["response_format"]["type"], "json_schema"
+        )
+
+    def test_strict_only_never_falls_back_to_json_mode(self):
         with (
             patch(POST, return_value=reply(status=400)) as post,
             self.assertRaises(ProviderError) as caught,
         ):
             self.provider("json_schema").compose(self.data)
-        self.assertEqual(post.call_count, 1)
+        # Strict with the limits, then strict without them. Never plain JSON.
+        self.assertEqual(post.call_count, 2)
+        for call in post.call_args_list:
+            self.assertEqual(
+                call.kwargs["json"]["response_format"]["type"], "json_schema"
+            )
         self.assertEqual(caught.exception.status, 400)
 
     def test_json_mode_only_skips_strict(self):
@@ -125,6 +176,23 @@ class OpenAICompatibleProviderTests(SimpleTestCase):
         self.assertEqual(post.call_count, 1)
         self.assertEqual(
             post.call_args.kwargs["json"]["response_format"], {"type": "json_object"}
+        )
+
+    def test_token_counts_are_logged_and_nothing_else_of_the_answer(self):
+        response = reply(json.dumps(ANSWER))
+        response.json.return_value["usage"] = {
+            "prompt_tokens": 9000,
+            "completion_tokens": 120,
+            "prompt_tokens_details": {"cached_tokens": 8800},
+        }
+        with (
+            patch(POST, return_value=response),
+            self.assertLogs(openai_compatible.logger, "INFO") as logs,
+        ):
+            self.provider().compose(self.data)
+        self.assertEqual(
+            [record.getMessage() for record in logs.records],
+            ["generative_view: tokens in=9000 (reused=8800) out=120"],
         )
 
     def test_a_fenced_answer_is_read(self):

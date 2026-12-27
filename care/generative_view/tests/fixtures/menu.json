@@ -3,7 +3,8 @@
     {
       "type": "vitals",
       "label": "Vitals",
-      "description": "Vital signs recorded during this encounter."
+      "description": "Vital signs recorded during this encounter.",
+      "hint": "The latest vital signs. For a trend over time, use a readings_chart block."
     },
     {
       "type": "diagnosis",
@@ -29,6 +30,7 @@
       "type": "questionnaire_responses",
       "label": "Questionnaire Responses",
       "description": "Form responses, with optional form and result filters.",
+      "hint": "Pick this for \"notes\", \"latest notes\", \"assessments\" or \"forms\".",
       "config": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -56,6 +58,7 @@
       "type": "service_requests",
       "label": "Service Requests",
       "description": "Service requests, filtered by status when needed.",
+      "hint": "Investigations and other orders: lab tests and scans. For pending ones, set `status` to \"active\".",
       "config": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -85,6 +88,7 @@
       "type": "outstanding_orders",
       "label": "Recent orders",
       "description": "This encounter's recent service requests, with their recorded status and links to order details.",
+      "hint": "Pick this for \"orders\" or \"recent orders\". For pending orders only, set `include_completed` to false.",
       "config": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -143,6 +147,7 @@
       "type": "recent_encounters",
       "label": "Recent encounters",
       "description": "The patient's latest encounters with care team, location, and status, optionally limited to encounters the viewer is caring for.",
+      "hint": "The patient's other visits, not this one.",
       "config": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -194,7 +199,8 @@
     {
       "type": "reports",
       "label": "Reports",
-      "description": "Available reports and report templates."
+      "description": "Available reports and report templates.",
+      "hint": "Printable documents, such as a discharge summary. Not lab results and not notes."
     },
     {
       "type": "encounter_tags",
@@ -225,6 +231,7 @@
       "type": "encounter_summary",
       "label": "Encounter summary",
       "description": "The standard details, actions, and discharge-report tabs.",
+      "hint": "Pick this for a \"summary\" or an \"overview\" of the encounter.",
       "config": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -535,7 +542,7 @@
     },
     {
       "kind": "table",
-      "description": "A table of one data source. `columns` are field ids of that source, in order."
+      "description": "A table of one data source. `columns` are field ids of that source, in order: six at most, the most useful first."
     },
     {
       "kind": "list",

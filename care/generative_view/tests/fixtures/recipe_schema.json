@@ -50,7 +50,8 @@
         "span": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "Width in twelfths of the row. The spans of a row add up to 12."
         },
         "blocks": {
           "minItems": 1,
@@ -90,7 +91,7 @@
               "maxLength": 200
             },
             "blocks": {
-              "$ref": "#/$defs/__schema16"
+              "$ref": "#/$defs/__schema18"
             }
           },
           "required": [
@@ -112,7 +113,7 @@
               "maxItems": 5,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema17"
+                "$ref": "#/$defs/__schema19"
               }
             }
           },
@@ -134,7 +135,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema18"
+                "$ref": "#/$defs/__schema20"
               }
             }
           },
@@ -466,14 +467,12 @@
               "$ref": "#/$defs/__schema4"
             },
             "height": {
-              "type": "integer",
-              "minimum": 120,
-              "maximum": 600
+              "description": "Height of each chart in pixels. A taller chart: more.",
+              "$ref": "#/$defs/__schema10"
             },
             "columns": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2
+              "description": "How many charts sit side by side.",
+              "$ref": "#/$defs/__schema11"
             }
           },
           "required": [
@@ -492,216 +491,6 @@
             "source": {
               "type": "string",
               "const": "medications"
-            },
-            "columns": {
-              "minItems": 1,
-              "maxItems": 6,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema10"
-              }
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "columns"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "list"
-            },
-            "source": {
-              "type": "string",
-              "const": "medications"
-            },
-            "primary": {
-              "$ref": "#/$defs/__schema10"
-            },
-            "secondary": {
-              "$ref": "#/$defs/__schema10"
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority"
-              ]
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 20
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "primary"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "chart"
-            },
-            "source": {
-              "type": "string",
-              "const": "medications"
-            },
-            "group_by": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority"
-              ]
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "group_by"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "table"
-            },
-            "source": {
-              "type": "string",
-              "const": "investigations"
-            },
-            "columns": {
-              "minItems": 1,
-              "maxItems": 6,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema11"
-              }
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "columns"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "list"
-            },
-            "source": {
-              "type": "string",
-              "const": "investigations"
-            },
-            "primary": {
-              "$ref": "#/$defs/__schema11"
-            },
-            "secondary": {
-              "$ref": "#/$defs/__schema11"
-            },
-            "badge": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority",
-                "category"
-              ]
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 20
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "primary"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "chart"
-            },
-            "source": {
-              "type": "string",
-              "const": "investigations"
-            },
-            "group_by": {
-              "type": "string",
-              "enum": [
-                "status",
-                "priority",
-                "category"
-              ]
-            },
-            "title": {
-              "$ref": "#/$defs/__schema4"
-            }
-          },
-          "required": [
-            "kind",
-            "source",
-            "group_by"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "table"
-            },
-            "source": {
-              "type": "string",
-              "const": "diagnoses"
             },
             "columns": {
               "minItems": 1,
@@ -736,7 +525,7 @@
             },
             "source": {
               "type": "string",
-              "const": "diagnoses"
+              "const": "medications"
             },
             "primary": {
               "$ref": "#/$defs/__schema12"
@@ -747,10 +536,8 @@
             "badge": {
               "type": "string",
               "enum": [
-                "category",
-                "clinical_status",
-                "verification_status",
-                "severity"
+                "status",
+                "priority"
               ]
             },
             "limit": {
@@ -778,15 +565,13 @@
             },
             "source": {
               "type": "string",
-              "const": "diagnoses"
+              "const": "medications"
             },
             "group_by": {
               "type": "string",
               "enum": [
-                "category",
-                "clinical_status",
-                "verification_status",
-                "severity"
+                "status",
+                "priority"
               ]
             },
             "title": {
@@ -809,7 +594,7 @@
             },
             "source": {
               "type": "string",
-              "const": "symptoms"
+              "const": "investigations"
             },
             "columns": {
               "minItems": 1,
@@ -844,13 +629,227 @@
             },
             "source": {
               "type": "string",
-              "const": "symptoms"
+              "const": "investigations"
             },
             "primary": {
               "$ref": "#/$defs/__schema13"
             },
             "secondary": {
               "$ref": "#/$defs/__schema13"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "status",
+                "priority",
+                "category"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "primary"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chart"
+            },
+            "source": {
+              "type": "string",
+              "const": "investigations"
+            },
+            "group_by": {
+              "type": "string",
+              "enum": [
+                "status",
+                "priority",
+                "category"
+              ]
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "group_by"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "table"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "columns": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema14"
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "columns"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "list"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "secondary": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "category",
+                "clinical_status",
+                "verification_status",
+                "severity"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "primary"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chart"
+            },
+            "source": {
+              "type": "string",
+              "const": "diagnoses"
+            },
+            "group_by": {
+              "type": "string",
+              "enum": [
+                "category",
+                "clinical_status",
+                "verification_status",
+                "severity"
+              ]
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "group_by"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "table"
+            },
+            "source": {
+              "type": "string",
+              "const": "symptoms"
+            },
+            "columns": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema15"
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "title": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "columns"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "list"
+            },
+            "source": {
+              "type": "string",
+              "const": "symptoms"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema15"
+            },
+            "secondary": {
+              "$ref": "#/$defs/__schema15"
             },
             "badge": {
               "type": "string",
@@ -922,7 +921,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema14"
+                "$ref": "#/$defs/__schema16"
               }
             },
             "limit": {
@@ -953,10 +952,10 @@
               "const": "allergies"
             },
             "primary": {
-              "$ref": "#/$defs/__schema14"
+              "$ref": "#/$defs/__schema16"
             },
             "secondary": {
-              "$ref": "#/$defs/__schema14"
+              "$ref": "#/$defs/__schema16"
             },
             "badge": {
               "type": "string",
@@ -1026,7 +1025,7 @@
               "maxItems": 4,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema15"
+                "$ref": "#/$defs/__schema17"
               }
             }
           },
@@ -1153,6 +1152,16 @@
       ]
     },
     "__schema10": {
+      "type": "integer",
+      "minimum": 120,
+      "maximum": 600
+    },
+    "__schema11": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "__schema12": {
       "type": "string",
       "enum": [
         "name",
@@ -1164,7 +1173,7 @@
         "note"
       ]
     },
-    "__schema11": {
+    "__schema13": {
       "type": "string",
       "enum": [
         "name",
@@ -1176,7 +1185,7 @@
         "note"
       ]
     },
-    "__schema12": {
+    "__schema14": {
       "type": "string",
       "enum": [
         "name",
@@ -1189,7 +1198,7 @@
         "recorded_by"
       ]
     },
-    "__schema13": {
+    "__schema15": {
       "type": "string",
       "enum": [
         "name",
@@ -1201,7 +1210,7 @@
         "recorded_by"
       ]
     },
-    "__schema14": {
+    "__schema16": {
       "type": "string",
       "enum": [
         "name",
@@ -1214,7 +1223,7 @@
         "recorded_by"
       ]
     },
-    "__schema15": {
+    "__schema17": {
       "type": "object",
       "properties": {
         "source": {
@@ -1238,7 +1247,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema16": {
+    "__schema18": {
       "minItems": 1,
       "maxItems": 6,
       "type": "array",
@@ -1246,7 +1255,7 @@
         "$ref": "#/$defs/__schema3"
       }
     },
-    "__schema17": {
+    "__schema19": {
       "type": "object",
       "properties": {
         "label": {
@@ -1255,7 +1264,7 @@
           "maxLength": 40
         },
         "blocks": {
-          "$ref": "#/$defs/__schema16"
+          "$ref": "#/$defs/__schema18"
         }
       },
       "required": [
@@ -1264,7 +1273,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema18": {
+    "__schema20": {
       "type": "object",
       "properties": {
         "label": {
@@ -1273,7 +1282,7 @@
           "maxLength": 80
         },
         "blocks": {
-          "$ref": "#/$defs/__schema16"
+          "$ref": "#/$defs/__schema18"
         }
       },
       "required": [

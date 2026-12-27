@@ -24,6 +24,10 @@ FORMAT_JSON_SCHEMA = "json_schema"  # strict structured output
 FORMAT_JSON_OBJECT = "json_object"  # plain JSON mode; the schema goes in the prompt
 FORMAT_AUTO = "auto"  # strict first; plain JSON if the provider rejects it
 
+# Which format a provider accepted after it rejected a better one, so later
+# requests skip the attempts that fail. Kept per process.
+_ACCEPTED_FORMAT: dict[tuple[str, str, str], int] = {}
+
 
 class OpenAICompatibleProvider(Provider):
     name = "openai_compatible"
@@ -63,37 +67,56 @@ class OpenAICompatibleProvider(Provider):
         )
 
     def _ask(self, data: ComposeInput, extra_messages: list[dict[str, str]]) -> Any:
-        strict = None
-        if self.response_format in {FORMAT_AUTO, FORMAT_JSON_SCHEMA}:
-            try:
-                strict = to_strict_schema(data.envelope)
-            except StrictSchemaUnsupportedError:
-                if self.response_format == FORMAT_JSON_SCHEMA:
-                    raise ProviderError(
-                        "The recipe schema cannot be sent as strict output"
-                    ) from None
+        formats = self._formats(data.envelope)
+        # Start from the format this provider took last time.
+        memo_key = (self.api_base, self.model, self.response_format)
+        first = min(_ACCEPTED_FORMAT.get(memo_key, 0), len(formats) - 1)
+        for index in range(first, len(formats)):
+            response = self._post(data, extra_messages, formats[index])
+            is_last = index == len(formats) - 1
+            if response.status_code == HTTP_BAD_REQUEST and not is_last:
+                # The provider, or this model, does not take this format.
+                logger.info(
+                    "generative_view: answer format %s rejected, trying a simpler one",
+                    index,
+                )
+                continue
+            if response.status_code == HTTP_OK and index > first:
+                _ACCEPTED_FORMAT[memo_key] = index
+            return self._read(response)
+        msg = "No answer format to try"  # unreachable: `formats` is never empty
+        raise ProviderError(msg)
 
-        if strict is not None:
-            response = self._post(
-                data,
-                extra_messages,
+    def _formats(self, envelope: dict[str, Any]) -> list[dict[str, Any]]:
+        """
+        The answer formats to try, best first: strict output with size limits
+        (the answer cannot break them), strict output without them, and plain
+        JSON with the schema in the prompt.
+        """
+        plain = {"type": FORMAT_JSON_OBJECT}
+        if self.response_format == FORMAT_JSON_OBJECT:
+            return [plain]
+        try:
+            strict = [
                 {
-                    "type": "json_schema",
+                    "type": FORMAT_JSON_SCHEMA,
                     "json_schema": {
                         "name": "generated_view",
                         "strict": True,
-                        "schema": strict,
+                        "schema": to_strict_schema(envelope, limits=limits),
                     },
-                },
-            )
-            rejected = response.status_code == HTTP_BAD_REQUEST
-            if not (rejected and self.response_format == FORMAT_AUTO):
-                return self._read(response)
-            # The provider, or this model, does not take this schema strictly.
-            logger.info(
-                "generative_view: strict output rejected, retrying in JSON mode"
-            )
-        return self._read(self._post(data, extra_messages, {"type": "json_object"}))
+                }
+                for limits in (True, False)
+            ]
+        except StrictSchemaUnsupportedError:
+            if self.response_format == FORMAT_JSON_SCHEMA:
+                raise ProviderError(
+                    "The recipe schema cannot be sent as strict output"
+                ) from None
+            return [plain]
+        return (
+            strict if self.response_format == FORMAT_JSON_SCHEMA else [*strict, plain]
+        )
 
     def _post(
         self,
@@ -106,7 +129,7 @@ class OpenAICompatibleProvider(Provider):
             menu=data.menu,
             previous=data.previous,
             envelope=data.envelope,
-            include_schema=response_format["type"] == "json_object",
+            include_schema=response_format["type"] == FORMAT_JSON_OBJECT,
         )
         try:
             return requests.post(
@@ -135,9 +158,11 @@ class OpenAICompatibleProvider(Provider):
             )
             raise ProviderError(detail, status=response.status_code)
         try:
-            message = response.json()["choices"][0]["message"]
+            body = response.json()
+            message = body["choices"][0]["message"]
         except (ValueError, KeyError, IndexError, TypeError) as error:
             raise ProviderError("The provider's answer has no message") from error
+        _log_usage(body)
         # A model that declines says so here instead of writing content.
         if isinstance(message, dict) and message.get("refusal"):
             return {"outcome": Outcome.unrelated.value, "recipe": None}
@@ -148,6 +173,21 @@ class OpenAICompatibleProvider(Provider):
             return json.loads(_strip_fence(content))
         except ValueError as error:
             raise ProviderError("The provider's answer is not JSON") from error
+
+
+def _log_usage(body: Any) -> None:
+    """How much text went in and came out, to keep an eye on the cost."""
+    usage = body.get("usage") if isinstance(body, dict) else None
+    if not isinstance(usage, dict):
+        return
+    details = usage.get("prompt_tokens_details")
+    cached = details.get("cached_tokens") if isinstance(details, dict) else None
+    logger.info(
+        "generative_view: tokens in=%s (reused=%s) out=%s",
+        usage.get("prompt_tokens"),
+        cached,
+        usage.get("completion_tokens"),
+    )
 
 
 def _strip_fence(content: str) -> str:
